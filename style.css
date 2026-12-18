@@ -1120,7 +1120,7 @@ main > section:last-of-type {
     gap: 5px;
   }
 }
-@media (max-width: 760px) {
+@media (max-width: 900px) {
   header {
     flex-wrap: wrap;
     height: auto;
@@ -1132,6 +1132,8 @@ main > section:last-of-type {
     height: 46px;
     justify-content: space-between;
   }
+}
+@media (max-width: 760px) {
   main {
     padding-top: 16px;
   }
@@ -1639,9 +1641,11 @@ body[data-page="sim"] :is(#cards, #solve) {
   }
   nav button {
     padding: 0 6px;
+    gap: 4px;
   }
   nav svg {
-    display: none;
+    width: 15px;
+    height: 15px;
   }
 }
 @media (max-width: 760px) {
@@ -1649,6 +1653,7 @@ body[data-page="sim"] :is(#cards, #solve) {
     overflow: auto;
   }
   nav button {
+    padding: 0 3px;
     font-size: 12px;
   }
 }
