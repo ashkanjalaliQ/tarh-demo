@@ -1,4 +1,9 @@
-
+@font-face {
+  font-family: Ravi;
+  src: url("RaviFaNum-VF.ttf") format("truetype");
+  font-weight: 100 950;
+  font-display: swap;
+}
 * {
   box-sizing: border-box;
 }
@@ -7,7 +12,7 @@ body {
   background: #fff;
   color: #161616;
   font:
-    450 14px/1.7 Tahoma,
+    450 14px/1.7 Ravi,
     Tahoma,
     sans-serif;
 }
@@ -194,7 +199,7 @@ details {
 }
 #minus,
 #plus {
-  font: 500 18px/1 Tahoma;
+  font: 500 18px/1 Ravi;
   width: 30px;
 }
 #viewport {
@@ -349,7 +354,7 @@ section + section,
 }
 svg text {
   font:
-    600 13px Tahoma,
+    600 13px Ravi,
     Tahoma,
     sans-serif;
   cursor: pointer;
