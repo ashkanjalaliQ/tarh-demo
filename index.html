@@ -5,7 +5,7 @@
     content="width=device-width,initial-scale=1"
   />
   <title>مدار | طرح‌ریزی تولید</title>
-  <link rel="stylesheet" href="style.css?v=catalog1" />
+  <link rel="stylesheet" href="style.css?v=projects2" />
   <header>
     <strong
       ><svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
@@ -18,8 +18,8 @@
         <circle cx="25" cy="7" r="3.6" fill="#22b783" /></svg
       >مدار</strong
     >
-    <button id="homeButton">نمونه‌ها</button>
     <nav aria-label="بخش‌ها">
+      <button id="homeButton">پروژه‌ها</button>
       <button id="navLine" data-tab="line">خط تولید</button
       ><button id="navTeam" data-tab="team">اپراتورها</button
       ><button id="navSim" data-tab="sim">شبیه‌ساز</button
@@ -34,22 +34,30 @@
         ><button id="load">باز کردن JSON</button
         ><button id="save">دریافت JSON طرح</button>
         <hr />
-        <small>نمونه‌ها</small><button id="millDemo">سه فرز · انتخاب دستگاه</button><button id="pumpExample">پوستهٔ پمپ · نمونهٔ کامل</button><button id="sample">ماشین‌های موازی</button
-        ><button id="annual">تولید سالانه</button
-        ><button id="book">حلقهٔ دوباره‌کاری</button
-        ><button id="demoStaff">تخصیص اپراتور</button>
+        <button id="browseSamples">نمونه‌های آماده</button>
+        <button id="renameActive">تغییر نام پروژهٔ جاری</button>
+        <button id="copyActive">کپی پروژهٔ جاری</button>
       </div>
     </details>
     <input type="file" id="file" accept=".json" hidden />
   </header>
   <div id="catalog" hidden>
-    <div class="catalogTop"><div><h1>نمونه‌های خط تولید</h1>
-    <p>یک خط را انتخاب کنید و مسیر قطعه را در شبیه‌ساز ببینید. هر بار یک پروژهٔ مستقل ساخته می‌شود.</p></div>
-    <div class="row"><button id="myPlans">پروژه‌های من</button><button class="primary" id="resumePlan">ادامهٔ طرح</button></div></div>
-    <div id="filters" role="group" aria-label="موضوع نمونه‌ها"></div>
+    <div class="catalogTop">
+      <h1>پروژه‌های من</h1>
+      <div class="row"><button id="importPlan">ورود از فایل</button><button class="primary" id="newPlan">طرح جدید</button></div>
+    </div>
+    <div id="projectTools" hidden><input type="search" id="findProject" placeholder="جست‌وجوی پروژه" aria-label="جست‌وجوی پروژه"></div>
+    <div id="recentPlans"></div>
+    <button id="morePlans" hidden></button>
+    <div class="catalogTop" id="templates">
+      <h2>نمونه‌های آماده</h2>
+      <div id="filters" role="group" aria-label="موضوع نمونه‌ها"></div>
+    </div>
+    <p>با انتخاب هر نمونه، یک پروژه به فهرست شما اضافه می‌شود. برای شروع دوباره از تنظیمات اولیه، «نسخهٔ تازه» را بزنید.</p>
     <div id="examples"></div>
     <p>نام و دستمزد اپراتورها در نمونه‌ها فرضی است. مسیر نارنجی نشان‌دهندهٔ دوباره‌کاری است.</p>
   </div>
+  <div id="projectNotice" role="status" hidden></div>
   <main>
     <div class="pageTitle row">
       <div>
@@ -455,8 +463,8 @@
   ]
 }</script>
   <script src="model.js"></script>
-  <script src="workspace.js?v=catalog1"></script>
-  <script src="app.js?v=catalog1"></script>
+  <script src="workspace.js?v=projects2"></script>
+  <script src="app.js?v=projects2"></script>
   <script src="builder.js"></script>
-  <script src="dashboard.js?v=catalog1"></script>
+  <script src="dashboard.js?v=projects2"></script>
 </html>

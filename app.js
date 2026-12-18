@@ -389,10 +389,6 @@ $("payMode").onchange = () => {
 };
 $("workers").onclick = () => workerForm();
 $("requirements").onclick = () => serviceForm();
-$("pumpExample").onclick = () =>
-  forkProject(pumpScenario(10), "پوستهٔ پمپ");
-$("demoStaff").onclick = () =>
-  forkProject(staffDemo(), "تخصیص اپراتورها", "team");
 $("viewStaff").onclick = () => {
   if (!staff) {
     navigate("team");
@@ -421,6 +417,8 @@ function bottleneck() {
     .sort((a, b) => peak(b) - peak(a))[0];
 }
 function navigate(next) {
+  $("homeButton").removeAttribute("aria-current");
+  $("projectNotice").hidden = true;
   $("catalog").hidden = true;
   document.body.classList.remove("atHome");
   if ($("mapArea").classList.contains("expanded")) $("expand").click();
@@ -1070,11 +1068,6 @@ function change(q) {
 $("undo").onclick = () => {
   if (historyList.length) change(JSON.parse(historyList.pop()));
 };
-$("millDemo").onclick = () => forkProject(threeMills(), "سه فرز");
-$("projects").onclick = projectManager;
-$("sample").onclick = () => forkProject(example(), "ماشین‌های موازی");
-$("annual").onclick = () => forkProject(annualExample(), "تولید سالانه");
-$("book").onclick = () => forkProject(example(true), "حلقهٔ دوباره‌کاری");
 $("blank").onclick = () =>
   stationForm(undefined, false, {
     ...example(),

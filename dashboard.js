@@ -50,37 +50,108 @@ function routePreview(plan) {
 
 (function setupCatalog() {
   const home = $("homeButton");
-  home.innerHTML = icon("M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z") + "نمونه‌ها";
-  function showHome() {
+  const examples = productionExamples();
+  const keys = ["pump10","pump5","loops","mills","parallel","straight","team4","team3","annual"];
+  let projects = [], expanded = false, busy = false, generation = 0;
+  home.innerHTML = icon("M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z") + "پروژه‌ها";
+  $("newPlan").insertAdjacentHTML("afterbegin", icon("M12 5v14M5 12h14"));
+  $("importPlan").insertAdjacentHTML("afterbegin", icon("M4 15v5h16v-5M12 3v12m-5-5 5 5 5-5"));
+  const arrow = icon("M20 12H4m6-6-6 6 6 6");
+  function showProjects() {
+    const query = $("findProject").value.trim();
+    const matches = projects.filter(entry => entry.title.includes(query));
+    $("recentPlans").replaceChildren();
+    $("projectTools").hidden = projects.length <= 3 && !query;
+    $("morePlans").hidden = matches.length <= 3;
+    $("morePlans").textContent = expanded ? "نمایش کمتر" : "همهٔ پروژه‌ها (" + fmt(matches.length) + ")";
+    if (!matches.length) $("recentPlans").textContent = "پروژه‌ای پیدا نشد.";
+    for (const entry of matches.slice(0,expanded ? matches.length : 3)) {
+      const current = entry.id === window.projectId;
+      const item = document.createElement("button");
+      item.className = "savedProject";
+      item.innerHTML = icon("M2 6h8l2 3h10v11H2z") +
+        '<span><b>'+esc(entry.title)+'</b><small>'+fmt(entry.count)+' ایستگاه · '+
+        new Date(entry.updated).toLocaleString("fa-IR",{dateStyle:"medium",timeStyle:"short"})+
+        '</small></span><em>'+(current ? "ادامه" : "باز کردن")+arrow+'</em>';
+      item.onclick = () => openPlan(entry);
+      $("recentPlans").append(item);
+    }
+  }
+  async function openPlan(entry, plan, title, templateId) {
+    if (busy) return;
+    busy = true;
+    try {
+      if (entry) {
+        if (entry.id === window.projectId) navigate("line");
+        else await window.projectLibrary.open(entry.id);
+      } else {
+        const used = new Set(projects.map(e => e.title));
+        let name = title;
+        for (let n=2;used.has(name);n++) name = title+" · نسخهٔ "+fmt(n);
+        await createProject({...structuredClone(plan),title:name,templateId});
+        $("projectNotice").textContent = "«"+name+"» به پروژه‌های من اضافه شد.";
+        $("projectNotice").hidden = false;
+      }
+      window.scrollTo(0,0);
+    } catch (error) { alert(error.message); }
+    finally { busy = false; }
+  }
+  function showExamples() {
+    for (const [i,tile] of Array.from($("examples").children).entries()) {
+      const [title,,,plan] = examples[i];
+      // Recognize existing projects created by the original gallery as well.
+      const linked = projects.find(e => e.templateId === keys[i]) ||
+        projects.find(e => !e.templateId && e.title === title);
+      const [open, fresh] = tile.querySelectorAll("button");
+      open.querySelector("em").innerHTML = (linked ? "ادامهٔ پروژه" : "افزودن به پروژه‌ها") + arrow;
+      open.onclick = () => openPlan(linked,plan,title,keys[i]);
+      fresh.hidden = !linked;
+      fresh.onclick = () => openPlan(null,plan,title,keys[i]);
+    }
+  }
+  async function showHome() {
+    const request = ++generation;
     if (page === "sim") saveSimPosition();
     stopPlayback();
     if ($("mapArea").classList.contains("expanded")) $("expand").click();
-    $("resumePlan").textContent = "ادامهٔ " + titlesByPlan();
+    $("projectNotice").hidden = true;
     $("catalog").hidden = false;
     document.body.classList.add("atHome");
+    for (const tab of document.querySelectorAll("[data-tab]")) tab.removeAttribute("aria-current");
+    home.setAttribute("aria-current","page");
+    $("findProject").value = "";
+    expanded = false;
     window.scrollTo(0,0);
+    $("examples").inert = true;
+    try {
+      const list = await window.projectLibrary.list();
+      if (generation !== request) return;
+      projects = list.sort((a,b) => Number(b.id === window.projectId) - Number(a.id === window.projectId) || b.updated-a.updated);
+      showProjects();
+      showExamples();
+      $("examples").inert = false;
+    } catch (err) {
+      $("recentPlans").textContent = err.message;
+    }
   }
-  home.onclick = showHome;
-  $("myPlans").onclick = projectManager;
-  $("resumePlan").onclick = () => navigate("line");
-  const examples = productionExamples();
+  home.onclick = $("projects").onclick = showHome;
+  $("browseSamples").onclick = async () => { await showHome(); $("templates").scrollIntoView(); };
+  $("copyActive").onclick = () => projectNameForm(true);
+  $("renameActive").onclick = () => projectNameForm(false);
+  $("newPlan").onclick = () => $("blank").click();
+  $("importPlan").onclick = () => $("load").click();
+  $("morePlans").onclick = () => { expanded = !expanded; showProjects(); };
+  $("findProject").oninput = () => { expanded = true; showProjects(); };
   for (const [title,group,description,plan] of examples) {
-    const btn = document.createElement("button");
-    btn.className = "exampleTile";
-    btn.dataset.group = group;
+    const tile = document.createElement("div");
+    tile.className = "exampleTile";
+    tile.dataset.group = group;
     const count = plan.ops.reduce((n,op) => n + op.types.reduce((sum,t) => sum + (t.devices?.length || 1),0),0);
-    btn.innerHTML = routePreview(plan) + '<b>'+title+'</b><span>'+description+'</span><small>'+
+    tile.innerHTML = '<button class="useSample">'+ routePreview(plan) + '<b>'+title+'</b><span>'+description+'</span><small>'+
       fmt(plan.ops.length)+' ایستگاه · '+fmt(count)+' دستگاه'+(plan.workers ? ' · '+fmt(plan.workers.length)+' نفر':'')+
-      '</small><em>مشاهدهٔ خط '+icon("M20 12H4m6-6-6 6 6 6")+'</em>';
-    btn.onclick = async () => {
-      btn.disabled = true;
-      try {
-        await createProject({...structuredClone(plan), title});
-        window.scrollTo(0,0);
-      } catch (error) { alert(error.message); }
-      finally { btn.disabled = false; }
-    };
-    $("examples").append(btn);
+      '</small><em></em></button><button class="freshSample" hidden>نسخهٔ تازه</button>';
+    tile.lastElementChild.setAttribute("aria-label","نسخهٔ تازه از "+title);
+    $("examples").append(tile);
   }
   for (const group of ["همه", ...new Set(examples.map(e => e[1]))]) {
     const btn = document.createElement("button");

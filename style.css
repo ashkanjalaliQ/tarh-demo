@@ -1836,43 +1836,6 @@ body[data-page="sim"] :is(#cards, #solve) {
   max-height: calc(100dvh - 100px);
   overflow: auto;
 }
-.library {
-  width: min(540px, 94vw);
-  padding: 22px;
-  border: 1px solid #e4e6e5;
-  border-radius: 16px;
-}
-.library::backdrop {
-  background: #12161655;
-}
-.projectActions {
-  margin: 16px 0;
-}
-.projectList {
-  display: grid;
-  gap: 7px;
-  max-height: 52vh;
-  overflow: auto;
-}
-.projectList button {
-  display: grid;
-  text-align: right;
-  grid-template-columns: 1fr auto;
-  gap: 4px;
-  padding: 12px;
-}
-.projectList b {
-  overflow-wrap: anywhere;
-}
-.projectList span {
-  grid-row: 1/3;
-  grid-column: 2;
-  color: #21815f;
-}
-.projectList button:disabled {
-  background: #f1f7f4;
-  cursor: default;
-}
 .advanced {
   margin: 7px 0 12px;
   color: #444;
@@ -2040,11 +2003,7 @@ body[data-page="sim"] :is(#cards, #solve) {
 }
 
 /* Example library */
-.atHome main, .atHome header :is(nav, #undo, #homeButton, #saveState) {
-  display: none;
-}
-.atHome .menu { margin-inline-start: auto; }
-.atHome header { height: 68px; padding-block: 0; }
+.atHome main, .atHome #undo { display: none; }
 #catalog {
   max-width: 1220px;
   padding: 38px 4% 56px;
@@ -2108,15 +2067,99 @@ body[data-page="sim"] :is(#cards, #solve) {
   font-weight: 700;
   font-style: normal;
 }
-#resumePlan { max-width: 280px; white-space: normal; overflow-wrap: anywhere; }
-@media (max-width: 1050px) {
-  body:not(.atHome) header { flex-wrap: wrap; height: auto; padding-top: 10px; }
+
+@media (max-width: 1180px) {
+  header { flex-wrap: wrap; height: auto; padding-top: 10px; }
   nav { order: 10; width: 100%; height: 46px; justify-content: space-between; }
 }
 @media (max-width: 540px) {
   #catalog { padding-top: 20px; }
   .catalogTop h1 { font-size: 23px; }
   #filters button { padding: 5px 8px; font-size: 12px; }
-  #homeButton { padding: 4px; }
+  nav button { flex-shrink: 0; flex-direction: column; justify-content: center; gap: 1px; }
   #saveState { font-size: 11px; }
+}
+#recentPlans {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,290px),1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+.savedProject {
+  justify-content: flex-start;
+  flex-wrap: nowrap;
+  text-align: right;
+  padding: 16px;
+  border-radius: 14px;
+  gap: 12px;
+}
+.savedProject > svg {
+  background: #e5f5ee;
+  color: #17684f;
+  border-radius: 10px;
+  width: 40px;
+  height: 40px;
+  padding: 9px;
+}
+.savedProject span { min-width: 0; }
+.savedProject b, .savedProject small { display: block; overflow-wrap: anywhere; }
+.savedProject b { font-size: 15px; }
+.savedProject small { color: #62706c; font-size: 12px; }
+.savedProject em {
+  margin-inline-start: auto;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-style: normal;
+  color: #166149;
+  white-space: nowrap;
+}
+#projectTools, #morePlans { margin-top: 12px; }
+#findProject { width: min(100%,360px); }
+#templates {
+  border-top: 1px solid #dfe5e3;
+  margin-top: 32px;
+  padding-top: 24px;
+}
+#templates h2 { font-size: 21px; }
+#templates #filters { margin: 0; }
+#templates + p { margin-bottom: 18px; font-size: 13px; }
+.exampleTile {
+  position: relative;
+  padding: 0;
+  background: white;
+  border: 1px solid #e2e2e2;
+}
+.useSample {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  text-align: right;
+  height: 100%;
+  flex-wrap: nowrap;
+  padding: 16px;
+  border-radius: inherit;
+  border: none;
+  font: inherit;
+}
+.useSample:hover { background: transparent; }
+.exampleTile:has(.freshSample:not([hidden])) em { padding-inline-end: 105px; }
+.freshSample {
+  position: absolute;
+  bottom: 12px;
+  left: 14px;
+  font-size: 12px;
+  padding: 5px 10px;
+}
+#projectNotice {
+  padding: 8px 4%;
+  background: #e6f5ee;
+  color: #146649;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 540px) {
+  #catalog { padding-inline: 14px; }
+  nav { height: 55px; }
+  nav button { font-size: 11px; }
+  .savedProject { padding: 12px; gap: 8px; }
 }

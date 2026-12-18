@@ -24,9 +24,12 @@ if (location.protocol === "file:" || location.hostname.endsWith(".github.io")) {
     ? readLocal(prefix + ".active")
     : "main";
   window.savedPlan = library[window.projectId]?.data;
+  document.getElementById("saveState").textContent = "ذخیره در مرورگر";
   function storeProject(id, plan) {
+    const json = JSON.stringify(plan);
+    if (JSON.stringify(library[id]?.data) === json) return;
     library[id] = {
-      data: JSON.parse(JSON.stringify(plan)),
+      data: JSON.parse(json),
       updated: Date.now(),
     };
     const ok = writeLocal(prefix, JSON.stringify(library));
@@ -41,6 +44,7 @@ if (location.protocol === "file:" || location.hostname.endsWith(".github.io")) {
         id,
         title: data.title || "طرح تولید",
         count: data.ops.length,
+        templateId: data.templateId,
         updated,
       })),
     create(plan) {
@@ -71,59 +75,6 @@ function forkProject(plan, title, next) {
   if (!plan.title) plan.title = title;
   createProject(plan, next).catch((err) => alert(err.message));
 }
-async function projectManager() {
-  const box = document.createElement("dialog");
-  box.className = "library";
-  box.innerHTML =
-    '<div class="row"><h2>پروژه‌ها</h2><button class="push" aria-label="بستن">×</button></div><div class="row projectActions"><button class="primary">＋ طرح جدید</button><button>کپی پروژهٔ جاری</button><button>تغییر نام پروژهٔ جاری</button></div><div class="projectList"></div><small role="alert"></small>';
-  document.body.append(box);
-  box.onclose = () => box.remove();
-  const [close, add, copy, rename] = box.querySelectorAll("button");
-  close.onclick = () => box.close();
-  add.onclick = () => {
-    box.close();
-    $("blank").click();
-  };
-  copy.onclick = () => {
-    box.close();
-    projectNameForm(true);
-  };
-  rename.onclick = () => {
-    box.close();
-    projectNameForm(false);
-  };
-  const fail = (err) => (box.querySelector("small").textContent = err.message);
-  box.showModal();
-  try {
-    for (const entry of await window.projectLibrary.list()) {
-      const item = document.createElement("button");
-      const current = entry.id === window.projectId;
-      item.innerHTML =
-        "<b>" +
-        esc(entry.title) +
-        "</b><small>" +
-        fmt(entry.count) +
-        " ایستگاه · " +
-        new Date(entry.updated).toLocaleString("fa-IR") +
-        "</small><span>" +
-        (current ? "جاری" : "باز کردن ←") +
-        "</span>";
-      item.disabled = current;
-      item.onclick = async () => {
-        try {
-          saveSimPosition();
-          await window.projectLibrary.open(entry.id);
-          box.close();
-        } catch (err) {
-          fail(err);
-        }
-      };
-      box.querySelector(".projectList").append(item);
-    }
-  } catch (err) {
-    fail(err);
-  }
-}
 function projectNameForm(copy) {
   const action = copy ? "ساخت کپی" : "تغییر نام";
   showBuilder(
@@ -134,10 +85,13 @@ function projectNameForm(copy) {
     action,
     () => {
       p.title = readName("projectTitle");
+      if (copy) delete p.templateId;
       return [selected];
     },
     copy ? p : null,
   );
+  if (!copy && !$("catalog").hidden)
+    dialog.addEventListener("close", () => $("homeButton").click(), {once:true});
 }
 function simKey() {
   return "madar.run." + location.pathname + "." + (window.projectId || "main");
