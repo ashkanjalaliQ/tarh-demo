@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>مدار | طرح‌ریزی تولید</title>
+  <link rel="stylesheet" href="style.css" />
+  <header>
+    <strong
+      ><svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <path
+          d="M5 24V10a5 5 0 0 1 10 0v12a5 5 0 0 0 10 0v-6"
+          stroke="currentColor"
+          stroke-width="4"
+          stroke-linecap="round"
+        />
+        <circle cx="25" cy="7" r="3.6" fill="#22b783" /></svg
+      >مدار</strong
+    >
+    <nav aria-label="بخش‌ها">
+      <button id="navLine" data-tab="line">خط تولید</button
+      ><button id="navTeam" data-tab="team">اپراتورها</button
+      ><button id="navSim" data-tab="sim">شبیه‌ساز</button
+      ><button id="navReport" data-tab="results">گزارش‌ها</button>
+    </nav>
+    <div id="saveState" class="push"></div>
+    <button id="undo" aria-label="بازگشت" title="بازگشت"></button>
+    <details class="menu">
+      <summary>پرونده <span>⌄</span></summary>
+      <div id="fileMenu">
+        <button id="projects">پروژه‌ها</button><button id="blank">طرح جدید</button
+        ><button id="load">باز کردن JSON</button
+        ><button id="save">دریافت JSON طرح</button>
+        <hr />
+        <small>نمونه‌ها</small><button id="millDemo">سه فرز · انتخاب دستگاه</button><button id="sample">ماشین‌های موازی</button
+        ><button id="annual">تولید سالانه</button
+        ><button id="book">حلقهٔ دوباره‌کاری</button
+        ><button id="demoStaff">تخصیص اپراتور</button>
+      </div>
+    </details>
+    <input type="file" id="file" accept=".json" hidden />
+  </header>
+  <main>
+    <div class="pageTitle row">
+      <div>
+        <h1 id="pageName">طرح تولید</h1>
+        <small id="context"></small>
+      </div>
+      <button class="push" id="settings">تنظیمات طرح</button
+      ><button id="solve" class="primary">بهینه‌سازی</button>
+    </div>
+    <div id="error" role="alert"></div>
+    <div class="cards" id="cards"></div>
+    <div id="simulation" hidden>
+      <section class="simConsole" aria-label="تنظیمات و پخش شبیه‌سازی">
+        <div class="simControls">
+          <div class="simResources">
+            <span class="simCaption">اپراتورهای تخصیص‌یافته</span>
+            <button id="simRoster" aria-controls="simDetails" aria-expanded="false"></button>
+          </div>
+          <div><label class="simCaption" for="simRaw">قطعات خام</label>
+            <div class="simBox"><input id="simRaw" type="number" min="1" max="2000000" inputmode="numeric"><span>قطعه</span><button id="simSuggested" aria-label="بازگشت به ورودی پیشنهادی مدل"></button></div>
+          </div>
+          <div><label class="simCaption" for="simSpeed">سرعت پخش</label>
+            <div class="simBox simRate"><select id="simSpeed"><option value="detail" selected>۳۰ ثانیه در هر ثانیه</option><option value="slow">۲ دقیقه در هر ثانیه</option><option value="30">کل دوره در ۳۰ ثانیه</option><option value="10">کل دوره در ۱۰ ثانیه</option></select></div>
+          </div>
+        </div>
+        <div class="simScroll" id="simDetails" hidden></div>
+        <div id="simNote" role="status"></div>
+        <div class="simTime">
+          <div class="simTransport" dir="ltr">
+            <button id="simReset" aria-label="از ابتدا" title="اجرای تازه از ابتدا"></button>
+            <button class="primary" id="simPlay">پخش</button>
+            <button id="simEnd" aria-label="پایان دوره" title="پایان دوره"></button>
+          </div>
+          <input type="range" dir="ltr" id="simSeek" min="0" max="1000" value="0" aria-label="زمان سپری‌شده">
+          <div id="simClock"><b id="simNow"></b><span id="simTotal"></span></div>
+        </div>
+      </section>
+      <div id="simOutput">
+        <div class="cards" id="simStats"></div>
+        <section><div class="heading row"><h2>نقشهٔ زندهٔ تولید</h2><small class="push" id="simProgress"></small></div>
+        <div id="stationJump" class="row"><label for="motionStation">رفتن به ایستگاه</label><select id="motionStation"></select></div>
+        <div id="motionViewport" dir="ltr"><div id="motionFrame"><div id="motionBoard"></div></div></div>
+        <div class="row motionLegend"><span>قطعه</span><span>دوباره‌کاری</span><span>اپراتور</span><small>عدد روی مسیر، تعداد عبور است.</small>
+        <div class="row push" dir="ltr"><button id="motionMinus" aria-label="کوچک‌نمایی شبیه‌ساز">−</button><button id="motionFit">نمای کامل</button><button id="motionPlus" aria-label="بزرگ‌نمایی شبیه‌ساز">+</button></div></div></section>
+        <section><div class="heading row"><h2>وضعیت دستگاه‌ها</h2><small class="push" id="simLoss"></small></div>
+        <div class="simScroll"><table><thead><tr><th>ایستگاه و دستگاه</th><th>وضعیت</th><th>صف</th><th>پردازش</th><th>دورریز</th><th>انتظار اپراتور (دقیقه)</th><th>اشتغال</th></tr></thead><tbody id="simMachines"></tbody></table></div></section>
+        <section id="simLabor"><div class="heading row"><h2>کارکرد اپراتورها</h2><small class="push" id="simPay"></small></div>
+        <div class="simScroll"><table><thead><tr><th>نام</th><th>ایستگاه</th><th>خدمت فعلی</th><th>کار (دقیقه)</th><th>مزد (تومان)</th><th>اشتغال</th></tr></thead><tbody id="simWorkers"></tbody></table></div></section>
+      </div>
+      <section><details><summary>فرض‌های اجرای شبیه‌ساز</summary>
+      <p>همهٔ قطعات خام در شروع دوره یکجا وارد خط می‌شوند. توزیع بین ماشین‌ها متناسب با بار بهینه است و هر ماشین صف خودش را دارد. زمان هر چرخه برابر زمان استاندارد تقسیم بر کارایی است. کار دستی در ابتدای چرخه انجام می‌شود. از میان افراد آزاد تخصیص‌یافته، فردی که سهم کمتری از زمان برنامه‌ریزی‌شده‌اش را مصرف کرده اولویت دارد. صف قدیمی‌تر زودتر خدمت می‌گیرد. حرکت روی گراف برای نمایش رویداد است و جابه‌جایی زمان نمی‌برد. مدل ظرفیت میانگین را محاسبه می‌کند و تحویل تا پایان دوره را تضمین نمی‌کند. در سرعت‌های بالا فقط آخرین حرکت‌ها دیده می‌شوند و شمارندهٔ مسیر همهٔ قطعات را می‌شمارد. دقایق تخصیص، سهم هدف‌اند و تضمین اجرای دقیق ندارند.</p>
+      <p>در هر مراجعه، دورریز ماشین و سپس مسیر خروجی یا دورریز ایستگاه به‌صورت تصادفی تعیین می‌شوند. با شروع دوباره، یک اجرای تصادفی تازه ساخته می‌شود. تولید تا پایان دوره ادامه دارد، حتی اگر هدف زودتر محقق شود. موجودی شامل صف و قطعات روی ماشین است. انتظار اپراتور بر حسب دقیقهٔ دستگاه محاسبه می‌شود. مزد کامل دوره به نسبت زمان سپری‌شده محاسبه می‌شود.</p>
+      </details></section>
+    </div>
+    <div id="teamTools" hidden>
+      <section>
+        <div class="heading row">
+          <h2>تخصیص زمان و دستمزد</h2>
+          <button class="push" id="workers">بانک اپراتورها</button
+          ><button class="primary" id="requirements">نیاز دستگاه‌ها</button>
+        </div>
+        <div class="teamBody">
+          <label
+            >مبنای پرداخت<select id="payMode">
+              <option value="person">نرخ فرد × ساعت کارکرد</option>
+              <option value="machine">نرخ دستگاه × ساعت کارکرد</option>
+              <option value="period">مزد کامل دوره</option>
+            </select></label
+          >
+          <div>
+            <b id="staffStatus" role="status"></b><small id="payHelp"></small>
+          </div>
+        </div>
+        <div id="readiness" class="row"></div>
+        <div id="teamList"></div>
+      </section>
+    </div>
+    <div id="mapArea">
+      <section class="canvas">
+        <div class="heading row">
+          <h2 id="mapName">نقشهٔ جریان</h2>
+          <button class="push" id="addOp">ایستگاه</button
+          ><button id="add">دستگاه</button><button id="connect">اتصال</button
+          ><button id="back">دوباره‌کاری</button>
+          <button id="viewStaff">تخصیص روی گراف</button>
+        </div>
+        <div class="stage">
+          <div id="viewport">
+            <div id="frame"><div id="board"></div></div>
+          </div>
+          <div class="zoom">
+            <button
+              id="expand"
+              title="بزرگ کردن نقشه"
+              aria-label="تغییر اندازه نقشه"
+            >
+              ⛶</button
+            ><button id="minus" aria-label="کوچک‌نمایی">−</button
+            ><button id="fit" title="نمای کامل">نمای کامل</button
+            ><button id="plus" aria-label="بزرگ‌نمایی">+</button>
+          </div>
+          <div id="mapLegend"></div>
+        </div>
+        <div id="hint" role="status"></div>
+        <aside id="panel"></aside>
+      </section>
+      <div id="annualNote" class="note" hidden></div>
+      <div id="bookNote" class="note" hidden>
+        در نمونهٔ کتاب ۱۰٪ خروجی ایستگاه اول به اصلاح می‌رود. ایستگاه پنجم،
+        قطعات اصلاح‌شده را به چهارم برمی‌گرداند. زمان‌ها و کارایی فرضی‌اند.
+      </div>
+    </div>
+    <div id="reports" hidden>
+      <section id="decisionReport"></section><section id="analysisPanel" aria-label="تحلیل عملکرد"></section>
+      <section>
+        <div class="heading row">
+          <h2 id="reportTitle">گزارش تولید</h2>
+          <button id="byMachine" class="push">ماشین‌ها</button
+          ><button id="byOp">ایستگاه‌ها</button
+          ><button id="csv">دریافت CSV</button>
+        </div>
+        <div style="overflow: auto" id="report"></div>
+        <div class="note">
+          ظرفیت برای یک دستگاه، سهم بار از ورودی ایستگاه و خروجی پس از کسر ضایعات ماشین و دورریز ایستگاه گزارش می‌شود.
+        </div>
+      </section>
+      <section id="routesTable"></section>
+    </div>
+    <section id="staffReport" hidden></section>
+    <section>
+      <details>
+        <summary>روش بهینه‌سازی و تعریف ورودی‌ها</summary>
+        <p>
+          هر ایستگاه یک عملیات دارد. هر ردیف یک دستگاه واقعی است که حداکثر یک بار انتخاب می‌شود. زمان
+          استاندارد بین آن‌ها مشترک است. α درصد دورریز قطعی و β درصد کارایی است.
+          درصد مسیرها از باقیمانده پس از دورریز گرفته می‌شود. همهٔ مراجعات مجدد
+          در بار ایستگاه منظور می‌شوند.
+        </p>
+        <p>
+          در خطوط سری از برنامه‌ریزی پویا و در حلقه‌های سری از حل خطی داخل هر مرحله استفاده می‌شود. برای شبکه‌های چندشاخه یا ترکیب‌های بزرگ، مدل عدد صحیح دودویی کل گراف حل می‌شود. ابتدا تعداد دستگاه‌ها، سپس با حفظ آن مصرف مواد خام و در
+          نهایت با حفظ هر دو مجموع دفعات پردازش را کمینه می‌کند. کسر ماشین برابر
+          ورودی ضرب در زمان استاندارد تقسیم بر حاصل‌ضرب ضریب کارایی و زمان دوره
+          است. اگر چند جواب هم‌ارزش وجود داشته باشد، یکی نمایش داده می‌شود.
+        </p>
+        <p>
+          تا پیش از تعریف افراد، برآورد نظری از تقسیم مجموع زمان دستی بر زمان
+          دوره به دست می‌آید. پس از تعیین نیاز هر دستگاه، مدل ابتدا دستمزد، سپس
+          تعداد نفرات، تعداد تخصیص‌ها و بیشترین درصد اشتغال را کمینه می‌کند. هر
+          نفر فقط در یک ایستگاه فعال است و دستمزد طبق روش انتخابی محاسبه می‌شود.
+          تقسیم مساوی بار فقط میان دستگاه‌های فعال با آلفا و بتای یکسان انجام می‌شود. زمان‌بندی، تداخل خدمت
+          و مسیر حرکت در مدل نیست. جریان‌ها میانگین مورد انتظار یک نوع قطعه‌اند.
+        </p>
+      </details>
+    </section>
+  </main>
+  <dialog id="builder" aria-label="ساخت و اتصال"></dialog>
+  <script src="vendor/highs.js"></script>
+  
+  <script src="model.js"></script>
+  <script src="workspace.js"></script>
+  <script src="app.js"></script>
+  <script src="builder.js"></script>
+</html>
