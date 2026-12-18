@@ -278,10 +278,10 @@ function staffDemo() {
     ],
   });
   q.workers = [
-    { name: "اپراتور 1", cost: 100, skills: ["فرز"] },
-    { name: "اپراتور 2", cost: 200, skills: ["فرز", "بازرسی"] },
-    { name: "اپراتور 3", cost: 300, skills: ["بازرسی"] },
-    { name: "اپراتور 4", cost: 400, skills: ["فرز"] },
+    { name: "اپراتور 1", cost: 96000, skills: ["فرز"] },
+    { name: "اپراتور 2", cost: 118000, skills: ["فرز", "بازرسی"] },
+    { name: "اپراتور 3", cost: 86000, skills: ["بازرسی"] },
+    { name: "اپراتور 4", cost: 156000, skills: ["فرز"] },
   ];
   return q;
 }
@@ -389,7 +389,8 @@ $("payMode").onchange = () => {
 };
 $("workers").onclick = () => workerForm();
 $("requirements").onclick = () => serviceForm();
-
+$("pumpExample").onclick = () =>
+  forkProject(pumpScenario(10), "پوستهٔ پمپ");
 $("demoStaff").onclick = () =>
   forkProject(staffDemo(), "تخصیص اپراتورها", "team");
 $("viewStaff").onclick = () => {
@@ -420,6 +421,8 @@ function bottleneck() {
     .sort((a, b) => peak(b) - peak(a))[0];
 }
 function navigate(next) {
+  $("catalog").hidden = true;
+  document.body.classList.remove("atHome");
   if ($("mapArea").classList.contains("expanded")) $("expand").click();
   if (page === "sim") saveSimPosition();
   stopPlayback();

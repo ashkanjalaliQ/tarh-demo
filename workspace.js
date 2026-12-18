@@ -411,7 +411,7 @@ function threeMills() {
   ];
   q.end.x = 630;
   q.edges = [edge("start", "mill", 100), edge("mill", "end", 100)];
-  q.workers = [{ name: "اپراتور فرز", skills: ["فرز"], cost: 120000 }];
+  q.workers = [{ name: "اپراتور فرز", skills: ["فرز"], cost: 128000 }];
   q.payMode = "person";
   return q;
 }

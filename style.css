@@ -2038,3 +2038,85 @@ body[data-page="sim"] :is(#cards, #solve) {
     grid-column: 1/-1;
   }
 }
+
+/* Example library */
+.atHome main, .atHome header :is(nav, #undo, #homeButton, #saveState) {
+  display: none;
+}
+.atHome .menu { margin-inline-start: auto; }
+.atHome header { height: 68px; padding-block: 0; }
+#catalog {
+  max-width: 1220px;
+  padding: 38px 4% 56px;
+  margin: auto;
+}
+.catalogTop, #filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.catalogTop { justify-content: space-between; }
+.catalogTop h1 { margin: 0; font-size: 28px; }
+#catalog p { margin: 8px 0; color: #53625f; }
+#filters { gap: 6px; margin: 22px 0 16px; }
+#filters button { padding: 6px 14px; border-radius: 24px; }
+#examples {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,285px),1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.exampleTile {
+  --ink: #247661;
+  display: flex;
+  flex-flow: column nowrap;
+  align-items: stretch;
+  text-align: right;
+  white-space: normal;
+  padding: 16px;
+  gap: 9px;
+  border-radius: 16px;
+  font-size: 14px;
+  line-height: 1.8;
+  font-weight: 450;
+}
+.exampleTile[data-group="ماشین‌ها"] { --ink: #415eac; }
+.exampleTile[data-group="اپراتورها"] { --ink: #7952a3; }
+.exampleTile:hover, .exampleTile:focus-visible {
+  border-color: var(--ink);
+  background: white;
+  box-shadow: 0 5px 16px #162c2510;
+}
+.exampleTile .routePreview {
+  width: 100%;
+  height: 86px;
+  color: var(--ink);
+  background: color-mix(in srgb,var(--ink) 6%,white);
+  border-radius: 10px;
+}
+.exampleTile b { font-size: 17px; }
+.exampleTile span { color: #475453; }
+.exampleTile small { margin-top: auto; font-size: 13px; }
+.exampleTile em {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid #e9ebea;
+  padding-top: 10px;
+  color: var(--ink);
+  font-weight: 700;
+  font-style: normal;
+}
+#resumePlan { max-width: 280px; white-space: normal; overflow-wrap: anywhere; }
+@media (max-width: 1050px) {
+  body:not(.atHome) header { flex-wrap: wrap; height: auto; padding-top: 10px; }
+  nav { order: 10; width: 100%; height: 46px; justify-content: space-between; }
+}
+@media (max-width: 540px) {
+  #catalog { padding-top: 20px; }
+  .catalogTop h1 { font-size: 23px; }
+  #filters button { padding: 5px 8px; font-size: 12px; }
+  #homeButton { padding: 4px; }
+  #saveState { font-size: 11px; }
+}
