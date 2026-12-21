@@ -4,19 +4,18 @@ function productionExamples() {
   const templates = [
     ["۱ · خط مستقیم", "هر قطعهٔ سالم یک بار از هر سه ایستگاه می‌گذرد."],
     ["۲ · اصلاح در تزریق", "۲۰٪ خروجی سالم تزریق به همان ایستگاه برمی‌گردد."],
-    ["۳ · اصلاح در تزریق و فرزکاری", "۲۰٪ برگشت به تزریق و ۲۰٪ ارسال برای اصلاح به فرزکاری. حلقهٔ ۲۰٪ فرز، معادل یک پاس اضافه برای یک‌چهارم ورودی فرز است."],
+    ["۳ · اصلاح در تزریق و فرزکاری", "از خروجی سالم تزریق، ۲۰٪ برگشت به تزریق و ۲۰٪ ارسال برای اصلاح به فرزکاری. حلقهٔ ۲۰٪ فرز، معادل یک پاس اضافه برای یک‌چهارم ورودی فرز است."],
     ["۴ · کسری تولید", "زمان فرزکاری به ۶ دقیقه رسیده است. حداکثر خروجی را با هدف ۲۰۰ قطعه مقایسه کنید."],
     ["۵ · بیکاری اپراتورها", "چرخهٔ خودکار طولانی و خدمت دستی کوتاه است. درصد اشتغال افراد را در بخش اپراتورها ببینید."],
-    ["۶ · بیکاری ماشین‌ها", "برای سفارش کوچک، زمان دستی بیشتر چرخه را می‌گیرد. تعداد دستگاه‌های غیرفعال و بار دستگاه‌های فعال را مقایسه کنید."],
   ];
   return templates.map(([title, description], i) => {
     const position = (j, name) => ({id:ids[j], name, x:24+300*j, y:56});
     const ops = names.map((name,j) => ({
       ...position(j+1,name),
       time: i === 3 && j === 1 ? 6 : i === 4 ? 4 : 2,
-      types: Array.from({length:i === 5 ? 4 : 2}, (_,k) => ({
+      types: Array.from({length:2}, (_,k) => ({
         name:name+" "+(k+1), a:[2,0,1][j], b:[92,94,96][j],
-        manual:i === 4 ? 0.2 : i === 5 ? 2 : 1.95,
+        manual:i === 4 ? 0.2 : 1.95,
         skills:[name], rate:120000, min:1, max:1, delta:1
       }))
     }));
@@ -32,10 +31,25 @@ function productionExamples() {
     // a 20% repeat rate gives 80 / (1 - 0.2) = 100 passes in expectation.
     if (forward) edges.push(route(1,2,20,true),route(2,2,20,true));
     return [title,i<3 ? "اثر دوباره‌کاری" : "حالت‌های مرزی",description,{
-      title, annual:false, shift:480, goal:i === 5 ? 60 : 200, payMode:"person",
+      title, annual:false, shift:480, goal:200, payMode:"person",
       start:position(0,"مواد اولیه"), end:position(4,"محصول سالم"), ops, workers, edges
     }];
   });
+}
+
+// Routes divide machine survivors. Station discard already shares that same base.
+function inputShare(edge, op, station) {
+  if (!op?.types) return edge.rate;
+  if (station?.input > 0) return edge.rate * station.routed / station.input;
+  const rates = op.types.map(t => t.a);
+  if (!rates.length || !rates.every(a => a === rates[0])) return null;
+  return edge.rate * (1 - rates[0] / 100);
+}
+
+function routeLabel(edge) {
+  const station = result?.stations.find(s => s.id === edge.from);
+  const share = inputShare(edge, node(edge.from), station);
+  return share == null ? "—" : fmt(share) + "٪";
 }
 
 const $ = (id) => document.getElementById(id),
@@ -209,6 +223,9 @@ function assignStaff() {
       ? staff.people.filter((w) => w.station === s.id).length
       : null;
 }
+function manualTime(d) {
+  return "کار دستی " + fmt(d.manual) + " دقیقه/قطعه";
+}
 function deviceText(d) {
   return (
     esc(d.name) +
@@ -238,7 +255,7 @@ function staffReport() {
     return;
   }
   el.innerHTML = `<div class="heading row"><h2>تخصیص اپراتورها</h2><small>${staffMessage}</small><button class="push" id="staffDownload">خروجی تخصیص ↓</button></div>
- <div style="overflow:auto"><table><tr><th>نام</th><th>ایستگاه</th><th>دستگاه و زمان (دقیقه)</th><th>مجموع دقیقه</th><th>اشتغال</th><th>پرداخت دوره (تومان)</th></tr>
+ <div style="overflow:auto"><table><tr><th>نام</th><th>ایستگاه</th><th>دستگاه، زمان دستی هر قطعه و مجموع کار فرد</th><th>مجموع دقیقه</th><th>اشتغال</th><th>پرداخت دوره (تومان)</th></tr>
  ${staff.people
    .map((w, i) => {
      const jobs = staff.devices.flatMap((d) =>
@@ -247,7 +264,7 @@ function staffReport() {
          .map(
            (a) =>
              esc(d.name) +
-             " · " +
+             " · " + manualTime(d) + " · مجموع " +
              fmt(a.minutes) +
              " دقیقه" +
              (a.pay == null
@@ -255,7 +272,7 @@ function staffReport() {
                : " × " + fmt(a.rate) + " ÷ ۶۰ = " + fmt(a.pay)),
          ),
      );
-     return `<tr><td>${esc(w.name)}</td><td>${w.station ? esc(node(w.station).name) : "بدون تخصیص"}</td><td>${jobs.join("، ") || "—"}</td><td>${fmt(w.minutes)}</td><td>${fmt((100 * w.minutes) / p.shift)}٪</td><td>${fmt(w.pay)}</td></tr>`;
+     return `<tr><td>${esc(w.name)}</td><td>${w.station ? esc(node(w.station).name) : "بدون تخصیص"}</td><td>${jobs.join("<br>") || "—"}</td><td>${fmt(w.minutes)}</td><td>${fmt((100 * w.minutes) / p.shift)}٪</td><td>${fmt(w.pay)}</td></tr>`;
    })
    .join(
      "",
@@ -428,8 +445,8 @@ function updatePage() {
     : '<div class="note">ابتدا نام و مهارت افراد را در بانک اپراتورها ثبت کنید. سپس زمان دستی و شرایط هر دستگاه را در «نیاز دستگاه‌ها» مشخص کنید.</div>';
   $("mapLegend").innerHTML =
     staff && staffView
-      ? "زمان خدمت · دقیقه"
-      : '<i></i> بار ماشین <i class="hot"></i> بیشترین بار';
+      ? "زمان خدمت · دقیقه · فلش‌ها از ورودی ایستگاه"
+      : '<i></i> بار ماشین <i class="hot"></i> بیشترین بار · فلش‌ها از ورودی ایستگاه';
 }
 for (const btn of document.querySelectorAll("[data-tab]"))
   btn.onclick = () => navigate(btn.dataset.tab);
@@ -630,7 +647,7 @@ function draw() {
         b = node(e.to),
         color = i === ei ? "#3466eb" : e.rework ? "#da641e" : "#737373";
       const { d, tx, ty } = edgeGeometry(a, b, e);
-      return `<g data-edge="${i}"><defs><marker id="arr${i}" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6Z" fill="${color}"/></marker></defs><path d="${d}" stroke="transparent" stroke-width="16" fill="none" style="cursor:pointer"/><path d="${d}" stroke="${color}" stroke-width="1.7" fill="none" stroke-dasharray="${e.rework ? "6 4" : "none"}" marker-end="url(#arr${i})"/><text x="${tx}" y="${ty - 5}" text-anchor="middle" fill="${color}">${fmt(e.rate)}٪</text></g>`;
+      return `<g data-edge="${i}"><defs><marker id="arr${i}" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6Z" fill="${color}"/></marker></defs><path d="${d}" stroke="transparent" stroke-width="16" fill="none" style="cursor:pointer"/><path d="${d}" stroke="${color}" stroke-width="1.7" fill="none" stroke-dasharray="${e.rework ? "6 4" : "none"}" marker-end="url(#arr${i})"/><text x="${tx}" y="${ty - 5}" text-anchor="middle" fill="${color}">${routeLabel(e)}</text></g>`;
     })
     .join("");
   $("board").innerHTML =
@@ -678,13 +695,13 @@ function panel() {
     p.edges
       .map((a, i) =>
         a.from === id
-          ? `<button data-index="${i}" class="${a.rework ? "warn" : ""}">${esc(node(a.to).name)} · ${fmt(a.rate)}٪</button>`
+          ? `<button data-index="${i}" class="${a.rework ? "warn" : ""}">${esc(node(a.to).name)} · ${routeLabel(a)}</button>`
           : "",
       )
       .join(" ");
   let html = "";
   if (e) {
-    html = `<div class="row"><h2>${e.rework ? "دوباره‌کاری" : "مسیر تولید"}</h2><span>از ${esc(node(e.from).name)} به ${esc(node(e.to).name)} · ${fmt(e.rate)}٪ · ${fmt(result?.flows[ei])} قطعه</span><button class="push" id="editPath">ویرایش سهم</button><button id="remove">حذف مسیر</button></div><div class="row sub">مسیرهای مبدأ ${list(e.from)}</div>`;
+    html = `<div class="row"><h2>${e.rework ? "دوباره‌کاری" : "مسیر تولید"}</h2><span>از ${esc(node(e.from).name)} به ${esc(node(e.to).name)} · ${routeLabel(e)} از ورودی · ${fmt(e.rate)}٪ از خروجی سالم ماشین · ${fmt(result?.flows[ei])} قطعه</span><button class="push" id="editPath">ویرایش سهم</button><button id="remove">حذف مسیر</button></div><div class="row sub">مسیرهای مبدأ ${list(e.from)}</div>`;
   } else if (o?.types) {
     html = `<div class="row inspector"><h2>${esc(o.name)}</h2><small>${fmt(o.time)} دقیقه / قطعه</small><button class="push" id="bulkEdit">ویرایش ایستگاه</button><button id="editNeeds">نیاز اپراتور</button><button id="repairHere">دوباره‌کاری</button><button id="remove">حذف</button></div>
  <div class="strip">${[
@@ -704,16 +721,16 @@ function panel() {
    staff && staffView
      ? staff.devices
          .filter((d) => d.station === o.id)
-         .map((d) => '<p class="note">' + deviceText(d) + "</p>")
+         .map((d) => '<p class="note">' + deviceText(d) + " · " + manualTime(d) + "</p>")
          .join("")
      : o.types
          .map(
            (t, i) =>
-             `<div class="row typeLine"><b>${esc(t.name)}</b><span>کارایی ${fmt(t.b)}٪</span><span>دورریز ${fmt(t.a)}٪</span><span>ظرفیت سالم ${fmt(((p.shift * t.b) / 100 / o.time) * (1 - t.a / 100))}</span>${s ? "<span>ورودی " + fmt(s.group[i].input) + " · سهم " + fmt(s.group[i].share) + "٪</span>" : ""}<b class="push">${s ? (s.group[i].count ? "فعال" : "غیرفعال") : "موجود"}</b></div>`,
+             `<div class="row typeLine"><b>${esc(t.name)}</b><span>${manualTime(t)}</span><span>کارایی ${fmt(t.b)}٪</span><span>دورریز ${fmt(t.a)}٪</span><span>ظرفیت سالم ${fmt(((p.shift * t.b) / 100 / o.time) * (1 - t.a / 100))}</span>${s ? "<span>ورودی " + fmt(s.group[i].input) + " · سهم " + fmt(s.group[i].share) + "٪</span>" : ""}<b class="push">${s ? (s.group[i].count ? "فعال" : "غیرفعال") : "موجود"}</b></div>`,
          )
          .join("")
  }
- <div class="row sub"><small>مسیر خروجی</small>${list(o.id) || "مسیر را متصل کنید"}</div>`;
+ <div class="row sub"><small>سهم مسیر از ورودی</small>${list(o.id) || "مسیر را متصل کنید"}</div>`;
   } else
     html = `<div class="row"><h2>${esc(o?.name || "انتخاب ایستگاه")}</h2>${list(selected)}<button class="push" id="first">＋ ایستگاه</button></div>`;
   if (o?.discard)
@@ -955,7 +972,7 @@ function simulationRoster(open = false) {
         .map(
           (a) =>
             esc(d.name) +
-            " · " +
+            " · " + manualTime(d) + " · مجموع " +
             fmt(a.minutes) +
             " دقیقه" +
             (staff.mode === "machine"

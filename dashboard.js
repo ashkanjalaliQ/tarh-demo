@@ -24,7 +24,7 @@ function routePreview(plan) {
 (function setupCatalog() {
   const home = $("homeButton");
   const examples = productionExamples();
-  const keys = ["linear","local","combined","shortfall","idlePeople","idleMachines"];
+  const keys = ["linear","local","combined","shortfall","idlePeople"];
   let projects = [], expanded = false, busy = false, generation = 0;
   home.innerHTML = icon("M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z") + "پروژه‌ها";
   $("newPlan").insertAdjacentHTML("afterbegin", icon("M12 5v14M5 12h14"));
