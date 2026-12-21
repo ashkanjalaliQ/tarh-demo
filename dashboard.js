@@ -1,30 +1,3 @@
-function pumpScenario(rate) {
-  const plan = JSON.parse($("pumpData").textContent);
-  for (const e of plan.edges)
-    if (e.from === "qa") e.rate = e.rework ? rate : 100 - rate;
-  plan.title = "پوستهٔ پمپ · " + fmt(rate) + "٪ دوباره‌کاری";
-  return plan;
-}
-
-function productionExamples() {
-  const lean = staffDemo();
-  lean.workers.shift();
-  const straight = example();
-  straight.edges = straight.edges.filter(e => !e.rework);
-  straight.edges.forEach(e => e.rate = 100);
-  return [
-    ["پوستهٔ پمپ · ۱۰٪ برگشت", "دوباره‌کاری", "از هر ۱۰ قطعه در کنترل ابعاد، یکی برای اصلاح سطح برمی‌گردد.", pumpScenario(10)],
-    ["پوستهٔ پمپ · ۵٪ برگشت", "دوباره‌کاری", "با همان ماشین‌ها و نفرات، بار ایستگاه پرداخت را با نمونهٔ ۱۰٪ مقایسه کنید.", pumpScenario(5)],
-    ["دو مسیر دوباره‌کاری", "دوباره‌کاری", "اثر انشعاب ۱۰٪ در ایستگاه اول و برگشت ۲۰٪ در ایستگاه چهارم را دنبال کنید.", example(true)],
-    ["سه فرز با کارایی متفاوت", "ماشین‌ها", "برای تولید ۴۰۰ قطعه، کدام فرزها با توجه به سرعت و دورریز فعال می‌شوند؟", threeMills()],
-    ["برش و بازرسی موازی", "ماشین‌ها", "۸٪ قطعات از کنترل کیفیت به برش برمی‌گردند. سهم هر دستگاه را ببینید.", example()],
-    ["برش بدون برگشت", "ماشین‌ها", "با حذف مسیر برگشت، ورودی خام و بار برش را با خط موازی مقایسه کنید.", straight],
-    ["تیم چهار نفره", "اپراتورها", "یک نفر هم فرزکاری و هم بازرسی بلد است. تقسیم زمان او را در تب اپراتورها ببینید.", staffDemo()],
-    ["شیفت با یک نفر کمتر", "اپراتورها", "یک فرزکار از تیم حذف شده است. آیا سه نفر می‌توانند هدف ۱۰۰ قطعه را پوشش دهند؟", lean],
-    ["برنامهٔ سالانه", "ماشین‌ها", "برای ۱۳۴ هزار قطعه در سال، نیاز سه ایستگاه به دستگاه را مقایسه کنید.", annualExample()],
-  ];
-}
-
 // Draw the actual routes, with the input on the left as in the editor.
 function routePreview(plan) {
   const points = [plan.start, ...plan.ops, plan.end];
@@ -37,7 +10,7 @@ function routePreview(plan) {
   let svg = '<svg class="routePreview" viewBox="0 0 300 84" aria-hidden="true">';
   for (const e of plan.edges) {
     const [x,y] = pos.get(e.from), [u,v] = pos.get(e.to);
-    const bend = e.rework ? (y === v ? 'Q' + (x+u)/2 + ' 108 ' : 'Q' + (x+u+64)/2 + ' ' + (y+v)/2 + ' ') : 'L';
+    const bend = e.from === e.to ? 'c-40 54 40 54 0 0 M' : e.rework ? (y === v ? 'Q' + (x+u)/2 + ' 108 ' : 'Q' + (x+u+64)/2 + ' ' + (y+v)/2 + ' ') : 'L';
     svg += '<path d="M'+x+' '+y+bend+u+' '+v+'" fill="none" stroke="'+(e.rework?'#d56824':'#8caaa2')+'" stroke-width="2" '+(e.rework?'stroke-dasharray="4 3"':'')+'/>';
   }
   for (const [id,[x,y]] of pos) {
@@ -51,7 +24,7 @@ function routePreview(plan) {
 (function setupCatalog() {
   const home = $("homeButton");
   const examples = productionExamples();
-  const keys = ["pump10","pump5","loops","mills","parallel","straight","team4","team3","annual"];
+  const keys = ["linear","local","combined","shortfall","idlePeople","idleMachines"];
   let projects = [], expanded = false, busy = false, generation = 0;
   home.innerHTML = icon("M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z") + "پروژه‌ها";
   $("newPlan").insertAdjacentHTML("afterbegin", icon("M12 5v14M5 12h14"));

@@ -5,7 +5,7 @@
     content="width=device-width,initial-scale=1"
   />
   <title>مدار | طرح‌ریزی تولید</title>
-  <link rel="stylesheet" href="style.css?v=projects2" />
+  <link rel="stylesheet" href="style.css?v=d1113b2" />
   <header>
     <strong
       ><svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
@@ -22,8 +22,7 @@
       <button id="homeButton">پروژه‌ها</button>
       <button id="navLine" data-tab="line">خط تولید</button
       ><button id="navTeam" data-tab="team">اپراتورها</button
-      ><button id="navSim" data-tab="sim">شبیه‌ساز</button
-      ><button id="navReport" data-tab="results">گزارش‌ها</button>
+      ><button id="navSim" data-tab="sim">شبیه‌ساز</button>
     </nav>
     <div id="saveState" class="push"></div>
     <button id="undo" aria-label="بازگشت" title="بازگشت"></button>
@@ -170,22 +169,6 @@
         قطعات اصلاح‌شده را به چهارم برمی‌گرداند. زمان‌ها و کارایی فرضی‌اند.
       </div>
     </div>
-    <div id="reports" hidden>
-      <section id="decisionReport"></section><section id="analysisPanel" aria-label="تحلیل عملکرد"></section>
-      <section>
-        <div class="heading row">
-          <h2 id="reportTitle">گزارش تولید</h2>
-          <button id="byMachine" class="push">ماشین‌ها</button
-          ><button id="byOp">ایستگاه‌ها</button
-          ><button id="csv">دریافت CSV</button>
-        </div>
-        <div style="overflow: auto" id="report"></div>
-        <div class="note">
-          ظرفیت برای یک دستگاه، سهم بار از ورودی ایستگاه و خروجی پس از کسر ضایعات ماشین و دورریز ایستگاه گزارش می‌شود.
-        </div>
-      </section>
-      <section id="routesTable"></section>
-    </div>
     <section id="staffReport" hidden></section>
     <section>
       <details>
@@ -215,256 +198,9 @@
   </main>
   <dialog id="builder" aria-label="ساخت و اتصال"></dialog>
   <script src="vendor/highs.js"></script>
-  <script type="application/json" id="pumpData">{
-  "title": "پوستهٔ پمپ آلومینیومی · شیفت صبح",
-  "annual": false,
-  "goal": 400,
-  "shift": 480,
-  "payMode": "person",
-  "start": {
-    "id": "start",
-    "name": "پوستهٔ خام",
-    "x": 16,
-    "y": 24
-  },
-  "end": {
-    "id": "end",
-    "name": "محصول سالم",
-    "x": 1136,
-    "y": 24
-  },
-  "ops": [
-    {
-      "id": "mill",
-      "name": "فرزکاری",
-      "x": 296,
-      "y": 24,
-      "time": 2,
-      "types": [
-        {
-          "name": "فرز دقیق",
-          "a": 1,
-          "b": 82,
-          "manual": 1.25,
-          "skills": [
-            "فرز",
-            "تنظیم ابزار"
-          ],
-          "rate": 165000,
-          "min": 1,
-          "max": 1,
-          "delta": 15
-        },
-        {
-          "name": "فرز سریع ۱",
-          "a": 5,
-          "b": 96,
-          "manual": 1.3,
-          "skills": [
-            "فرز"
-          ],
-          "rate": 145000,
-          "min": 2,
-          "max": 2,
-          "delta": 30
-        },
-        {
-          "name": "فرز سریع ۲",
-          "a": 5,
-          "b": 96,
-          "manual": 1.3,
-          "skills": [
-            "فرز"
-          ],
-          "rate": 145000,
-          "min": 2,
-          "max": 2,
-          "delta": 30
-        }
-      ]
-    },
-    {
-      "id": "qa",
-      "name": "کنترل ابعاد",
-      "x": 576,
-      "y": 24,
-      "time": 1,
-      "types": [
-        {
-          "name": "گیج دیجیتال",
-          "a": 1,
-          "b": 95,
-          "manual": 0.9,
-          "skills": [
-            "اندازه‌گیری"
-          ],
-          "rate": 135000,
-          "min": 1,
-          "max": 1,
-          "delta": 15
-        }
-      ]
-    },
-    {
-      "id": "fix",
-      "name": "اصلاح سطح",
-      "x": 576,
-      "y": 234,
-      "time": 7.5,
-      "types": [
-        {
-          "name": "سنگ پرداخت",
-          "a": 10,
-          "b": 90,
-          "manual": 4.5,
-          "skills": [
-            "پرداخت"
-          ],
-          "rate": 120000,
-          "min": 1,
-          "max": 1,
-          "delta": 15
-        }
-      ]
-    },
-    {
-      "id": "pack",
-      "name": "مونتاژ نهایی",
-      "x": 856,
-      "y": 24,
-      "time": 1.8,
-      "types": [
-        {
-          "name": "پرس بوش ۱",
-          "a": 0,
-          "b": 90,
-          "manual": 0.8,
-          "skills": [
-            "مونتاژ"
-          ],
-          "rate": 110000,
-          "min": 1,
-          "max": 2,
-          "delta": 15
-        },
-        {
-          "name": "پرس بوش ۲",
-          "a": 0,
-          "b": 90,
-          "manual": 0.8,
-          "skills": [
-            "مونتاژ"
-          ],
-          "rate": 110000,
-          "min": 1,
-          "max": 2,
-          "delta": 15
-        }
-      ]
-    }
-  ],
-  "edges": [
-    {
-      "from": "start",
-      "to": "mill",
-      "rate": 100,
-      "rework": false
-    },
-    {
-      "from": "mill",
-      "to": "qa",
-      "rate": 100,
-      "rework": false
-    },
-    {
-      "from": "qa",
-      "to": "pack",
-      "rate": 90,
-      "rework": false
-    },
-    {
-      "from": "qa",
-      "to": "fix",
-      "rate": 10,
-      "rework": true
-    },
-    {
-      "from": "fix",
-      "to": "qa",
-      "rate": 100,
-      "rework": false
-    },
-    {
-      "from": "pack",
-      "to": "end",
-      "rate": 100,
-      "rework": false
-    }
-  ],
-  "workers": [
-    {
-      "name": "اپراتور 1",
-      "cost": 132000,
-      "skills": [
-        "فرز",
-        "تنظیم ابزار",
-        "اندازه‌گیری"
-      ]
-    },
-    {
-      "name": "اپراتور 2",
-      "cost": 112000,
-      "skills": [
-        "فرز",
-        "مونتاژ"
-      ]
-    },
-    {
-      "name": "اپراتور 3",
-      "cost": 122000,
-      "skills": [
-        "اندازه‌گیری",
-        "مونتاژ"
-      ]
-    },
-    {
-      "name": "اپراتور 4",
-      "cost": 107000,
-      "skills": [
-        "پرداخت",
-        "مونتاژ"
-      ]
-    },
-    {
-      "name": "اپراتور 5",
-      "cost": 117000,
-      "skills": [
-        "مونتاژ"
-      ]
-    },
-    {
-      "name": "اپراتور 6",
-      "cost": 142000,
-      "skills": [
-        "فرز",
-        "تنظیم ابزار",
-        "پرداخت"
-      ]
-    },
-    {
-      "name": "اپراتور 7",
-      "cost": 147000,
-      "skills": [
-        "اندازه‌گیری",
-        "پرداخت",
-        "مونتاژ"
-      ]
-    }
-  ]
-}</script>
   <script src="model.js"></script>
-  <script src="workspace.js?v=projects2"></script>
-  <script src="app.js?v=projects2"></script>
-  <script src="builder.js"></script>
-  <script src="dashboard.js?v=projects2"></script>
+  <script src="workspace.js?v=d1113b2"></script>
+  <script src="app.js?v=d1113b2"></script>
+  <script src="builder.js?v=d1113b2"></script>
+  <script src="dashboard.js?v=d1113b2"></script>
 </html>

@@ -1,3 +1,43 @@
+function productionExamples() {
+  const names = ["تزریق", "فرزکاری", "جوش"];
+  const ids = ["start", "inject", "mill", "weld", "end"];
+  const templates = [
+    ["۱ · خط مستقیم", "هر قطعهٔ سالم یک بار از هر سه ایستگاه می‌گذرد."],
+    ["۲ · اصلاح در تزریق", "۲۰٪ خروجی سالم تزریق به همان ایستگاه برمی‌گردد."],
+    ["۳ · اصلاح در تزریق و فرزکاری", "۲۰٪ برگشت به تزریق و ۲۰٪ ارسال برای اصلاح به فرزکاری. حلقهٔ ۲۰٪ فرز، معادل یک پاس اضافه برای یک‌چهارم ورودی فرز است."],
+    ["۴ · کسری تولید", "زمان فرزکاری به ۶ دقیقه رسیده است. حداکثر خروجی را با هدف ۲۰۰ قطعه مقایسه کنید."],
+    ["۵ · بیکاری اپراتورها", "چرخهٔ خودکار طولانی و خدمت دستی کوتاه است. درصد اشتغال افراد را در بخش اپراتورها ببینید."],
+    ["۶ · بیکاری ماشین‌ها", "برای سفارش کوچک، زمان دستی بیشتر چرخه را می‌گیرد. تعداد دستگاه‌های غیرفعال و بار دستگاه‌های فعال را مقایسه کنید."],
+  ];
+  return templates.map(([title, description], i) => {
+    const position = (j, name) => ({id:ids[j], name, x:24+300*j, y:56});
+    const ops = names.map((name,j) => ({
+      ...position(j+1,name),
+      time: i === 3 && j === 1 ? 6 : i === 4 ? 4 : 2,
+      types: Array.from({length:i === 5 ? 4 : 2}, (_,k) => ({
+        name:name+" "+(k+1), a:[2,0,1][j], b:[92,94,96][j],
+        manual:i === 4 ? 0.2 : i === 5 ? 2 : 1.95,
+        skills:[name], rate:120000, min:1, max:1, delta:1
+      }))
+    }));
+    const workers = ["سارا","رضا","مریم","علی","نگار","امیر","لیلا","آرش","مینا","نیما"].map((name,k) => ({
+      name, cost:100000+5000*k, skills:k === 9 ? [...names] : [names[k%3]]
+    }));
+    const route = (a,b,rate=100,rework=false) => ({from:ids[a],to:ids[b],rate,rework});
+    const local = i === 1 || i === 2, forward = i === 2;
+    const edges = [route(0,1),route(1,2,forward ? 60 : local ? 80 : 100),
+      route(2,3,forward ? 80 : 100),route(3,4)];
+    if (local) edges.push(route(1,1,20,true));
+    // 20 of 80 incoming parts need a second pass. With zero mill scrap,
+    // a 20% repeat rate gives 80 / (1 - 0.2) = 100 passes in expectation.
+    if (forward) edges.push(route(1,2,20,true),route(2,2,20,true));
+    return [title,i<3 ? "اثر دوباره‌کاری" : "حالت‌های مرزی",description,{
+      title, annual:false, shift:480, goal:i === 5 ? 60 : 200, payMode:"person",
+      start:position(0,"مواد اولیه"), end:position(4,"محصول سالم"), ops, workers, edges
+    }];
+  });
+}
+
 const $ = (id) => document.getElementById(id),
   fmt = (v) =>
     v == null ? "—" : v.toLocaleString("fa-IR", { maximumFractionDigits: 2 });
@@ -7,86 +47,7 @@ const esc = (v) =>
     .replaceAll("<", "&lt;")
     .replaceAll('"', "&quot;");
 const uid = () => Math.random().toString(36).slice(2);
-const machine = (id, name, op, x, y, a = 2, b = 90, manual = 0.3) => ({
-  id,
-  name,
-  op,
-  x,
-  y,
-  a,
-  b,
-  manual,
-});
 const edge = (from, to, rate, rework = false) => ({ from, to, rate, rework });
-function sample() {
-  return {
-    goal: 400,
-    shift: 450,
-    start: { id: "start", name: "مواد اولیه", x: 24, y: 152 },
-    end: { id: "end", name: "محصول سالم", x: 820, y: 152 },
-    ops: [
-      { id: "cut", name: "برش", time: 1.6 },
-      { id: "test", name: "کنترل کیفیت", time: 1.1 },
-    ],
-    machines: [
-      machine("a", "برش ۱", "cut", 280, 72, 8, 95, 0.65),
-      machine("b", "برش ۲", "cut", 280, 258, 2, 85, 0.75),
-      machine("c", "بازرسی ۱", "test", 557, 152, 1, 92, 0.55),
-    ],
-    edges: [
-      edge("start", "a", 55),
-      edge("start", "b", 45),
-      edge("a", "c", 100),
-      edge("b", "c", 100),
-      edge("c", "end", 92),
-      edge("c", "b", 8, true),
-    ],
-  };
-}
-function bookExample() {
-  const p = sample();
-  p.goal = 1000;
-  p.start.x = 10;
-  p.end.x = 1400;
-  p.start.y = p.end.y = 80;
-  p.ops = [1, 2, 3, 4, 5, 6].map((i) => ({
-    id: "s" + i,
-    name: "ایستگاه " + fmt(i),
-    time: 1,
-  }));
-  p.machines = [
-    [230, 80, 0],
-    [390, 340, 20],
-    [545, 80, 10],
-    [860, 80, 0],
-    [860, 340, 30],
-    [1175, 80, 20],
-  ].map(([x, y, a], i) =>
-    machine(
-      "m" + (i + 1),
-      "ماشین " + fmt(i + 1),
-      "s" + (i + 1),
-      x,
-      y,
-      a,
-      100,
-      0.3,
-    ),
-  );
-  p.edges = [
-    edge("start", "m1", 100),
-    edge("m1", "m3", 90),
-    edge("m1", "m2", 10, true),
-    edge("m2", "m3", 100),
-    edge("m3", "m4", 100),
-    edge("m4", "m6", 80),
-    edge("m4", "m5", 20, true),
-    edge("m5", "m4", 100),
-    edge("m6", "end", 100),
-  ];
-  p.book = true;
-  return p;
-}
 function icon(path, color = "currentColor") {
   return `<svg viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>`;
 }
@@ -108,7 +69,6 @@ for (const [id, graphic] of Object.entries({
   navLine: icon("M3 4h6v6H3zM15 14h6v6h-6zM9 7h9v7"),
   navTeam: marks[5],
   navSim: icon("M2 12h5l3-8 4 16 3-8h5"),
-  navReport: icon("M4 20V10m8 10V4m8 16v-7"),
   back: marks[2],
   save: icon("M4 15v5h16v-5M12 3v12m-5-5 5 5 5-5"),
   undo: icon("M8 4 3 9l5 5M3 9h11a6 6 0 0 1 0 12"),
@@ -158,25 +118,6 @@ function migrate(q) {
   validate(next);
   return next;
 }
-function example(book = false) {
-  const q = migrate(book ? bookExample() : sample());
-  if (book) {
-    const inventory = [4, 1, 4, 4, 1, 3];
-    q.ops.forEach((op, i) => {
-      op.types = Array.from({ length: inventory[i] }, (_, j) => ({
-        ...op.types[0],
-        name: op.types[0].name + " · " + fmt(j + 1),
-      }));
-    });
-  } else q.ops[1].types.push({ ...q.ops[1].types[0], name: "بازرسی ۲" });
-  if (!book)
-    for (const [i, n] of [q.start, ...q.ops, q.end].entries()) {
-      n.y = 110;
-      n.x = 15 + i * 306;
-    }
-  else for (const n of [q.start, ...q.ops, q.end]) n.x *= 1.23;
-  return q;
-}
 const nodes = () => [p.start, ...p.ops, p.end],
   node = (id) => nodes().find((n) => n.id === id);
 function annualExample() {
@@ -207,13 +148,12 @@ let p =
     (window.savedPlan ? physicalPlan(window.savedPlan) : null) ??
     (document.documentElement.hasAttribute("data-annual")
       ? annualExample()
-      : example()),
+      : productionExamples()[0][3]),
   selected = p.ops[0]?.id || "",
   ei = -1,
   mode = "",
   source = "",
   zoom = 1,
-  grouped = false,
   result,
   shortage,
   drag,
@@ -236,55 +176,6 @@ function select(id = "", i = -1) {
 let staffView = false,
   staff,
   staffMessage = "";
-function staffDemo() {
-  const q = example();
-  q.payMode = "person";
-  q.shift = 60;
-  q.goal = 100;
-  q.edges = [
-    edge("start", "cut", 100),
-    edge("cut", "test", 100),
-    edge("test", "end", 100),
-  ];
-  const cut = {
-    name: "فرز",
-    a: 0,
-    b: 100,
-    manual: 0.8,
-    min: 1,
-    max: 2,
-    skills: ["فرز"],
-    delta: 5,
-  };
-  cut.devices = [
-    { ...cut, min: 2, rate: 100000 },
-    { ...cut, rate: 160000 },
-  ];
-  Object.assign(q.ops[0], { name: "فرز", time: 1, types: [cut] });
-  Object.assign(q.ops[1], {
-    name: "بازرسی",
-    time: 0.5,
-    types: [
-      {
-        name: "کنترل",
-        a: 0,
-        b: 100,
-        manual: 0.3,
-        rate: 90000,
-        min: 1,
-        max: 1,
-        skills: ["بازرسی"],
-      },
-    ],
-  });
-  q.workers = [
-    { name: "اپراتور 1", cost: 96000, skills: ["فرز"] },
-    { name: "اپراتور 2", cost: 118000, skills: ["فرز", "بازرسی"] },
-    { name: "اپراتور 3", cost: 86000, skills: ["بازرسی"] },
-    { name: "اپراتور 4", cost: 156000, skills: ["فرز"] },
-  ];
-  return q;
-}
 function assignStaff() {
   staff = null;
   staffMessage = "";
@@ -405,7 +296,6 @@ const titles = {
   sim: "شبیه‌ساز تولید و اپراتورها",
   line: "خط تولید",
   team: "اپراتورها",
-  results: "گزارش‌ها",
 };
 const titlesByPlan = () =>
   p.title ||
@@ -433,15 +323,14 @@ function navigate(next) {
       "aria-current",
       tab.dataset.tab === page ? "page" : "false",
     );
-  $("mapArea").hidden = page === "results" || page === "sim";
+  $("mapArea").hidden = page === "sim";
   $("simulation").hidden = page !== "sim";
   $("teamTools").hidden = page !== "team";
-  $("reports").hidden = page !== "results";
   $("mapName").textContent = page === "team" ? "نقشهٔ تخصیص" : "نقشهٔ جریان";
   updatePage();
   draw();
   panel();
-  if (page !== "results") fit();
+  fit();
 }
 function updatePage() {
   $("pageName").textContent = page === "line" ? titlesByPlan() : titles[page];
@@ -457,8 +346,6 @@ function updatePage() {
   $("undo").disabled = !historyList.length;
   $("staffReport").hidden = page === "line" || page === "sim" || !staff;
   if (page === "sim") prepareSimulation();
-  if (page === "results") analysisReport();
-  $("csv").disabled = !result;
   const b = bottleneck(),
     r = result;
   const metrics =
@@ -539,14 +426,6 @@ function updatePage() {
       info +
       "</table>"
     : '<div class="note">ابتدا نام و مهارت افراد را در بانک اپراتورها ثبت کنید. سپس زمان دستی و شرایط هر دستگاه را در «نیاز دستگاه‌ها» مشخص کنید.</div>';
-  $("routesTable").innerHTML =
-    `<div class="heading row"><h2>جریان قطعات</h2><small class="push">کل پردازش ${fmt(r?.visits)} · دوباره‌کاری ${fmt(r?.rework)}</small></div><table><tr><th>مبدأ</th><th>مقصد</th><th>مسیر</th><th>سهم</th><th>قطعه</th></tr>${p.edges.map((a, i) => `<tr><td>${esc(node(a.from).name)}</td><td>${esc(node(a.to).name)}</td><td>${a.rework ? "دوباره‌کاری" : "عادی"}</td><td>${fmt(a.rate)}٪</td><td>${fmt(r?.flows[i])}</td></tr>`).join("")}${p.ops
-      .filter((o) => o.discard)
-      .map(
-        (o) =>
-          `<tr><td>${esc(o.name)}</td><td>ضایعات قطعی</td><td>دورریز خروجی</td><td>${fmt(o.discard)}٪</td><td>${fmt(r?.stations.find((s) => s.id === o.id)?.discarded)}</td></tr>`,
-      )
-      .join("")}</table>`;
   $("mapLegend").innerHTML =
     staff && staffView
       ? "زمان خدمت · دقیقه"
@@ -595,30 +474,9 @@ $("settings").onclick = () => {
   };
   labels();
 };
-$("csv").onclick = () => {
-  const lines = Array.from($("report").querySelectorAll("tr"), (tr) =>
-    Array.from(tr.cells, (c) => {
-      const v = localDigits(c.textContent.trim());
-      return (
-        '"' + (/^[=+@-]/.test(v) ? "'" : "") + v.replaceAll('"', '""') + '"'
-      );
-    }).join(","),
-  );
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(
-    new Blob(["\uFEFF" + lines.join("\r\n")], {
-      type: "text/csv;charset=utf-8",
-    }),
-  );
-  a.download = "production.csv";
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-};
-
 function render() {
   stopPlayback();
   window.savePlan?.(p);
-  $("reportTitle").textContent = p.annual ? "گزارش سالانه" : "گزارش هر شیفت";
   $("annualNote").hidden = !p.annual;
   $("annualNote").textContent =
     "زمان سالانه " +
@@ -672,7 +530,7 @@ function render() {
   }
   assignStaff();
   staffReport();
-  report();
+  updatePage();
   draw();
   panel();
 }
@@ -743,6 +601,14 @@ function edgeGeometry(a, b, e, ha = 74, hb = 74) {
   }
   return { d, tx, ty };
 }
+function wasteBadge(o, s) {
+  if (!o.types) return "";
+  const rates = [...new Set(o.types.map(t => t.a))];
+  const parts = [];
+  if (rates.some(Boolean)) parts.push("ماشین " + (rates.length === 1 ? fmt(rates[0]) : fmt(Math.min(...rates)) + " تا " + fmt(Math.max(...rates))) + "٪");
+  if (o.discard) parts.push("خروجی " + fmt(o.discard) + "٪");
+  return parts.length ? `<span class="discardBadge" style="${o.y < 55 ? "top:100%;bottom:auto" : ""}" title="مجموع دورریز: ${fmt(s?.scrap)} قطعه">دورریز ${parts.join(" · ")}</span>` : "";
+}
 function draw() {
   $("viewStaff").setAttribute("aria-pressed", !!staff && staffView);
   $("viewStaff").textContent =
@@ -787,7 +653,7 @@ function draw() {
         <div class="meter"><div style="width:${Math.min(load, 100)}%;background:${hot ? "#e98438" : "#18a079"}"></div></div>
         <div class="nodeRatio"><span>${s ? "بار" : "ظرفیت سالم"}</span><b>${s ? fmt(load) + "٪" : fmt(stationCapacity(o))}</b></div>`
               : `<b>${esc(o.name)}</b><small>${shortage && o.id === "end" ? "حداکثر " : ""}${fmt(o.id === "start" ? result?.raw : (shortage?.maximum ?? p.goal))} قطعه</small>`;
-        return `<div data-node="${o.id}" class="node ${o.types ? "" : "terminal"} ${[selected, source].includes(o.id) ? "selected" : ""}" style="left:${o.x}px;top:${o.y}px">${contents}${o.discard ? `<span class="discardBadge">دورریز خروجی ${fmt(o.discard)}٪</span>` : ""}</div>`;
+        return `<div data-node="${o.id}" class="node ${o.types ? "" : "terminal"} ${[selected, source].includes(o.id) ? "selected" : ""}" style="left:${o.x}px;top:${o.y}px">${contents}${wasteBadge(o,s)}</div>`;
       })
       .join("");
   $("hint").textContent = mode
@@ -802,58 +668,6 @@ function stationCapacity(o) {
     ) *
     (1 - (o.discard || 0) / 100)
   );
-}
-function report() {
-  const r = result;
-  updatePage();
-  decisionReport(r, shortage);
-  $("byMachine").setAttribute("aria-pressed", !grouped);
-  $("byOp").setAttribute("aria-pressed", grouped);
-  if (!r) {
-    $("report").innerHTML = "";
-    return;
-  }
-  const cols = grouped
-    ? ["ایستگاه", "اپراتور", "α مؤثر ٪", "دوباره‌کاری"]
-    : ["دستگاه", "ایستگاه", "سهم ٪", "ظرفیت واحد", "استفاده ٪"];
-  cols.push(
-    "کسر ماشین",
-    grouped ? "تعداد فعال" : "وضعیت",
-    "ورودی",
-    "خروجی",
-    "ضایعات",
-  );
-  $("report").innerHTML =
-    "<table><tr>" +
-    cols.map((c) => "<th>" + c + "</th>").join("") +
-    "</tr>" +
-    (grouped ? r.stations : r.rows)
-      .map((x) => {
-        const row = grouped
-          ? [x.name, x.operators, x.alpha, x.rework]
-          : [x.name, x.station, x.share, x.capacity, x.util];
-        return (
-          "<tr>" +
-          row
-            .concat([
-              x.load.toLocaleString("fa-IR", { maximumFractionDigits: 5 }),
-              grouped ? x.count : x.count ? "فعال" : "غیرفعال",
-              x.input,
-              x.output,
-              x.scrap,
-            ])
-            .map(
-              (v) =>
-                "<td>" +
-                esc(v == null ? "—" : typeof v === "number" ? fmt(v) : v) +
-                "</td>",
-            )
-            .join("") +
-          "</tr>"
-        );
-      })
-      .join("") +
-    "</table>";
 }
 function panel() {
   const el = $("panel"),
@@ -941,11 +755,6 @@ $("solve").onclick = () => {
   render();
   if (!result && $("error").textContent)
     $("error").scrollIntoView?.({ block: "nearest" });
-  if (page === "results") {
-    $("solve").textContent = result ? "محاسبه شد" : "بررسی ورودی‌ها";
-    setTimeout(() => ($("solve").textContent = "بهینه‌سازی"), 1400);
-    return;
-  }
   if (page === "team") {
     $("staffStatus").textContent = staffMessage;
     return;
@@ -965,21 +774,13 @@ $("connect").onclick = () => {
   source = "";
   draw();
 };
-$("byOp").onclick = () => {
-  grouped = true;
-  report();
-};
-$("byMachine").onclick = () => {
-  grouped = false;
-  report();
-};
 $("fit").onclick = () => {
   fit();
   $("viewport").scrollLeft = 0;
   $("viewport").scrollTop = 0;
 };
 window.addEventListener("resize", () => {
-  if (page !== "results") fit();
+  fit();
 });
 $("expand").onclick = () => {
   const expanded = $("mapArea").classList.toggle("expanded");
@@ -1070,7 +871,7 @@ $("undo").onclick = () => {
 };
 $("blank").onclick = () =>
   stationForm(undefined, false, {
-    ...example(),
+    start: structuredClone(p.start), end: structuredClone(p.end),
     goal: p.goal,
     shift: p.shift,
     annual: p.annual,

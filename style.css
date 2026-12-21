@@ -1051,9 +1051,6 @@ section {
   border: none;
   padding: 0 5px 12px;
 }
-#mapArea + #reports {
-  margin-top: 10px;
-}
 .teamBody {
   display: flex;
   align-items: center;
@@ -1329,7 +1326,7 @@ body[data-page="team"] #annualNote {
 }
 #board .node .discardBadge {
   position: absolute;
-  top: calc(100% + 7px);
+  bottom: calc(100% + 7px);
   right: 0;
   left: 0;
   text-align: center;
@@ -1929,25 +1926,25 @@ body[data-page="sim"] :is(#cards, #solve) {
     grid-template-columns: 1fr;
     gap: 6px;
   }
-  main :is(#reports, #teamList, #staffReport, #simulation) table,
-  main :is(#reports, #teamList, #staffReport, #simulation) tbody {
+  main :is(#teamList, #staffReport, #simulation) table,
+  main :is(#teamList, #staffReport, #simulation) tbody {
     display: block;
     width: 100%;
     min-width: 0;
   }
   main
-    :is(#reports, #teamList, #staffReport, #simulation)
+    :is(#teamList, #staffReport, #simulation)
     :is(thead, .headRow) {
     display: none;
   }
-  main :is(#reports, #teamList, #staffReport, #simulation) tr:not(.headRow) {
+  main :is(#teamList, #staffReport, #simulation) tr:not(.headRow) {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     padding: 10px 14px;
     gap: 8px;
     border-bottom: 1px solid #e3e5e4;
   }
-  main :is(#reports, #teamList, #staffReport, #simulation) td[data-caption] {
+  main :is(#teamList, #staffReport, #simulation) td[data-caption] {
     display: block;
     min-width: 0;
     max-width: none;
@@ -1958,7 +1955,7 @@ body[data-page="sim"] :is(#cards, #solve) {
     border: 0;
   }
   main
-    :is(#reports, #teamList, #staffReport, #simulation)
+    :is(#teamList, #staffReport, #simulation)
     td[data-caption]:first-child {
     grid-column: 1/-1;
     font-weight: 700;
@@ -2040,8 +2037,8 @@ body[data-page="sim"] :is(#cards, #solve) {
   line-height: 1.8;
   font-weight: 450;
 }
-.exampleTile[data-group="ماشین‌ها"] { --ink: #415eac; }
-.exampleTile[data-group="اپراتورها"] { --ink: #7952a3; }
+.exampleTile[data-group="اثر دوباره‌کاری"] { --ink: #415eac; }
+.exampleTile[data-group="حالت‌های مرزی"] { --ink: #7952a3; }
 .exampleTile:hover, .exampleTile:focus-visible {
   border-color: var(--ink);
   background: white;
@@ -2162,4 +2159,9 @@ body[data-page="sim"] :is(#cards, #solve) {
   nav { height: 55px; }
   nav button { font-size: 11px; }
   .savedProject { padding: 12px; gap: 8px; }
+}
+#board .node .discardBadge {
+  white-space: normal;
+  font-size: 14px;
+  pointer-events: auto;
 }

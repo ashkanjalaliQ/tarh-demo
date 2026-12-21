@@ -249,7 +249,7 @@ function routeForm(rework, from, to, index = -1) {
         });
         p.edges.push(edge(dest, $("returnTo").value, 100));
       }
-      if (!editing && p.edges.some((e) => e.from === src && e.to === dest))
+      if (!editing && p.edges.some((e) => e.from === src && e.to === dest && !!e.rework === !!rework))
         throw Error("این مسیر موجود است. درصد آن را روی نقشه ویرایش کنید.");
       const i = editing ? index : p.edges.length;
       p.edges[i] = edge(src, dest, rate, rework);
